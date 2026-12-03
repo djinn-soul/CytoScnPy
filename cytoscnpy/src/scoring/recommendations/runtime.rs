@@ -23,7 +23,7 @@ pub fn collect_runtime_candidates(
             .globals
             .matches
             .iter()
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -58,7 +58,7 @@ pub fn collect_runtime_candidates(
             .exceptions
             .matches
             .iter()
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -88,7 +88,7 @@ pub fn collect_runtime_candidates(
             .side_effects
             .matches
             .iter()
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -119,7 +119,7 @@ pub fn collect_runtime_candidates(
             .matches
             .iter()
             .filter(|m| m.kind == crate::anti_patterns::AntiPatternKind::MagicNumber)
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -149,7 +149,7 @@ pub fn collect_runtime_candidates(
             .matches
             .iter()
             .filter(|m| m.kind == crate::anti_patterns::AntiPatternKind::DeeplyNestedCallback)
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -178,7 +178,7 @@ pub fn collect_runtime_candidates(
             .singletons
             .matches
             .iter()
-            .map(|item| item.file.to_string_lossy().into_owned())
+            .map(|item| crate::utils::normalize_display_path(&item.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)

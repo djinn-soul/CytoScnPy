@@ -83,8 +83,7 @@ fn reports_all_tooling_with_paths_and_reliable_json_signals() {
 
     let verbose = deslop(root, &["--verbose", "--no-git"]);
     assert!(verbose.contains("pyproject.toml (Configured under [tool.mypy])"));
-    // Joined onto Windows' canonical `\\?\C:\…` root, `docs/…` prints with `\`.
-    assert!(verbose.contains("docs/ARCHITECTURE.md") || verbose.contains(r"docs\ARCHITECTURE.md"));
+    assert!(verbose.contains("docs/ARCHITECTURE.md"));
     assert!(verbose.contains("requirements-dev.txt"));
 
     let brief = deslop(root, &["--no-git"]);

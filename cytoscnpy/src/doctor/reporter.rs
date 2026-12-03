@@ -119,8 +119,8 @@ fn print_tooling_table<W: Write>(result: &DoctorResult, writer: &mut W) -> std::
             .strip_prefix(&result.root_path)
             .unwrap_or(&config.path);
         let location = match &config.details {
-            Some(details) => format!("{} ({details})", path.display()),
-            None => path.display().to_string(),
+            Some(details) => format!("{} ({details})", crate::utils::normalize_display_path(path)),
+            None => crate::utils::normalize_display_path(path),
         };
 
         table.add_row(vec![

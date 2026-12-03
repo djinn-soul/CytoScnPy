@@ -257,7 +257,7 @@ pub fn scan_git_activity(
             commit_map_by_path.insert(file.path.clone(), commit_count);
             hot_files.push(HotFile {
                 path: file.path.clone(),
-                display_path: scan_rel_path.display().to_string(),
+                display_path: crate::utils::normalize_display_path(&scan_rel_path),
                 commit_count,
                 lines: file.lines,
                 bytes: file.bytes,

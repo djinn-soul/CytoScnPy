@@ -40,10 +40,10 @@ pub(super) fn analyze_repositories(
                 *path = root.join(&*path);
             }
             for hot in &mut activity.hot_files {
-                hot.display_path = hot.path.display().to_string();
+                hot.display_path = crate::utils::normalize_display_path(&hot.path);
             }
             for hot in &mut found {
-                hot.display_path = hot.path.display().to_string();
+                hot.display_path = crate::utils::normalize_display_path(&hot.path);
             }
         }
         combined.is_git_repo |= activity.is_git_repo;

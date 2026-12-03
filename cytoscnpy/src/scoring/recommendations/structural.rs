@@ -36,7 +36,7 @@ fn collect_architecture(
             .stats
             .god_modules
             .iter()
-            .map(|m| m.file_path.to_string_lossy().into_owned())
+            .map(|m| crate::utils::normalize_display_path(&m.file_path))
             .collect();
 
         let current = get_rating(dimensions, "Architecture clarity");
@@ -98,7 +98,7 @@ fn collect_coupling(
         let mut cycle_files = Vec::new();
         for cycle in &ctx.architecture.stats.cycles {
             for path in &cycle.file_paths {
-                let s = path.to_string_lossy().into_owned();
+                let s = crate::utils::normalize_display_path(path);
                 if !cycle_files.contains(&s) {
                     cycle_files.push(s);
                 }
@@ -167,7 +167,7 @@ fn collect_searchability(
         let mut affected = Vec::new();
         for col in &ctx.searchability.function_collisions {
             for loc in &col.locations {
-                let p = loc.file.to_string_lossy().into_owned();
+                let p = crate::utils::normalize_display_path(&loc.file);
                 if !affected.contains(&p) {
                     affected.push(p);
                 }
@@ -236,7 +236,7 @@ fn collect_context_recommendations(
                 .frozen_paths
                 .iter()
                 .take(5)
-                .map(|path| path.to_string_lossy().into_owned())
+                .map(|path| crate::utils::normalize_display_path(path))
                 .collect(),
         });
     }

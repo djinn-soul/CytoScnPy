@@ -53,8 +53,13 @@ impl Client {
     }
 }
 
+/// The `file:` URI an editor sends for `path`. On Windows, `canonicalize`
+/// names `C:\x` as `\\?\C:\x`; editors send `file:///C:/x`, and keeping the
+/// prefix would put a `?`, which starts a URI query, into the URI.
 pub fn file_uri(path: &std::path::Path) -> String {
-    let uri = format!("file://{}", path.display()).replace('\\', "/");
+    let path = path.display().to_string();
+    let path = path.strip_prefix(r"\\?\").unwrap_or(&path);
+    let uri = format!("file://{path}").replace('\\', "/");
     if uri.starts_with("file:///") {
         uri
     } else {

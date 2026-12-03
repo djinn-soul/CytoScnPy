@@ -269,7 +269,9 @@ fn test_extract_stable_library_recommendation() {
     let result = score();
     let recommendation =
         has_recommendation(&result).expect("expected stable-library recommendation");
-    assert_eq!(recommendation["affected_files"][0], "lib/legacy_engine.py");
+    // Paths use the platform's separator, so compare them as paths.
+    let affected = std::path::Path::new(recommendation["affected_files"][0].as_str().unwrap());
+    assert_eq!(affected, std::path::Path::new("lib/legacy_engine.py"));
     assert!(recommendation["estimated_reduction"].as_u64().unwrap() > 0);
 
     // Keeping the file on disk but removing it from Git must not classify it as mature.

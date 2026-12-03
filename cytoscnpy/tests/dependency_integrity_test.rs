@@ -144,9 +144,10 @@ fn dependency_test_classification_ignores_ancestors_above_project_root() {
             let locations = result["dev_in_production"][0]["locations"]
                 .as_array()
                 .unwrap();
-            assert!(locations
-                .iter()
-                .all(|location| location["file"].as_str().unwrap().ends_with("src/app.py")));
+            // Paths use the platform's separator, so compare them as paths.
+            assert!(locations.iter().all(|location| {
+                std::path::Path::new(location["file"].as_str().unwrap()).ends_with("src/app.py")
+            }));
         }
         let (code, result) = scan(&root.join("tests"), &["--fail-on-missing"]);
         assert_eq!(code, 0);

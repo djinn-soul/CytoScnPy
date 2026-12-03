@@ -146,8 +146,8 @@ pub(crate) fn is_file_in_excluded_dir(
     } else {
         root
     };
-    let file = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
-    let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let file = canonicalize_existing_prefix(file);
+    let root = canonicalize_existing_prefix(root);
     let Ok(rel) = file.strip_prefix(&root) else {
         return false;
     };
@@ -167,6 +167,30 @@ pub(crate) fn is_file_in_excluded_dir(
         }
     }
     false
+}
+
+/// `path` canonicalized as far as it exists, with the missing rest appended.
+/// Windows canonicalizes `C:\x` to `\\?\C:\x`, so canonicalizing only the
+/// paths that exist would leave a missing file in a different form than its
+/// existing root, and `strip_prefix` between them would fail.
+fn canonicalize_existing_prefix(path: &std::path::Path) -> std::path::PathBuf {
+    let mut missing = Vec::new();
+    let mut existing = path;
+    loop {
+        if let Ok(canonical) = existing.canonicalize() {
+            return missing
+                .iter()
+                .rev()
+                .fold(canonical, |acc, name| acc.join(name));
+        }
+        match (existing.parent(), existing.file_name()) {
+            (Some(parent), Some(name)) => {
+                missing.push(name);
+                existing = parent;
+            }
+            _ => return path.to_path_buf(),
+        }
+    }
 }
 
 /// Walks `root` the way source collection does: respecting `.gitignore` and

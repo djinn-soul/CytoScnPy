@@ -1,24 +1,28 @@
 name: Semgrep
 
 on:
-  pull_request: {}
+  pull_request:
+    branches: [main]
   push:
-    branches:
-      - main
-      - master
+    branches: [main]
   schedule:
-    - cron: "0 0 */15 * *" # Run on the 1st, 16th, and 31st of every month
+    - cron: "0 0 1,16 * *" # 1st and 16th of every month
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   semgrep:
+    # Required status check on main: keep this name.
     name: semgrep/ci
     runs-on: ubuntu-latest
     container:
-      image: returntocorp/semgrep
-    if: (github.actor != 'dependabot[bot]')
+      image: semgrep/semgrep
+    if: github.actor != 'dependabot[bot]'
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - run: semgrep scan --config=p/python --error --skip-unknown-extensions --exclude='benchmark/examples/**'

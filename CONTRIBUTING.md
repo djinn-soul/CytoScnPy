@@ -83,6 +83,17 @@ Thank you for your interest in contributing to the Rust implementation of CytoSc
    prek install -f
    ```
 
+5. **Build the docs (optional):**
+
+   ```bash
+   uv sync --group docs
+   cargo install --locked plissken
+   uv run mkdocs serve
+   ```
+
+   MkDocs runs `plissken render plissken.toml` before each build to generate
+   the API reference, so you only run it by hand to force a fresh render.
+
 ## Developing cytoscnpy-mcp
 
 The MCP server implementation is located in `cytoscnpy-mcp/`. It allows CytoScnPy to be used as a tool by AI assistants.
@@ -141,12 +152,12 @@ The project includes several CI/CD workflows in `.github/workflows/`:
 | Workflow | File | Trigger | Purpose |
 | --- | --- | --- | --- |
 | **CI Test Suite** | `ci.yml` | PR to main, manual | VS Code extension tests, package metadata checks, `mkdocs build --strict`, wheel smoke test |
-| **Code Coverage** | `coverage.yml` → `coverage-validation.yml` | PR/push to main | `cargo llvm-cov nextest` and `pytest` with coverage thresholds, Codecov upload |
+| **Code Coverage** | `coverage.yml` | PR/push to main | `cargo llvm-cov nextest` and `pytest` with coverage thresholds, Codecov upload |
 | **Lint** | `lint.yml` | PR to main | Runs the `prek` (pre-commit) hooks |
 | **Benchmark** | `benchmark.yml` | PR to main | Accuracy benchmarks and regression checks |
 | **Security** | `security.yml` | PR/push to main, weekly | `cargo audit`, `cargo deny`, `cargo machete` |
 | **CodeQL** | `codeql.yml` | PR/push to main, weekly | CodeQL code scanning |
-| **Semgrep** | `semgrep.yml` | PR, push to main, every 15 days | Semgrep static analysis |
+| **Semgrep** | `semgrep.yml` | PR/push to main, twice a month | Semgrep static analysis |
 | **Dependency Review** | `dependency-review.yml` | PR to main | Flags vulnerable or disallowed new dependencies |
 | **Test Action** | `test-action.yml` | PR/push to main, manual | Exercises the CytoScnPy GitHub Action |
 | **Docs** | `docs.yml` | Push to main | Builds and deploys the documentation site |
@@ -416,8 +427,11 @@ cargo nextest list
 Generate coverage reports to see which code paths are tested:
 
 ```bash
-# Generate HTML coverage report
-cargo llvm-cov --html
+# Generate HTML coverage report in ./coverage (alias from .cargo/config.toml)
+cargo coverage
+
+# Coverage for one integration test file
+cargo llvm-cov --test <test_name>
 
 # Generate LCOV format (for CI)
 cargo llvm-cov --lcov --output-path lcov.info

@@ -7,28 +7,142 @@ on:
     branches: [main]
 
 permissions:
-   security-events: write
-   actions: read
-   contents: read
+  security-events: write
+  actions: read
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  IGNORE_FILES: quality_gate_test
+
 jobs:
   coverage:
-    name: Generate Code Coverage
-    uses: ./.github/workflows/coverage-validation.yml
-    with:
-      workspaces: "cytoscnpy -> target"
-      working-directory: cytoscnpy
-      fail-under-lines: 83
-      ignore-filename-regex: quality_gate_test
-      lcov-output-path: lcov.info
-      run-python-coverage: true
-      python-tests-path: python/tests
-      python-coverage-package: cytoscnpy
-      upload-codecov: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      upload-artifacts: true
-      artifact-name: coverage-report
-    secrets: inherit
+    name: Rust Coverage (llvm-cov nextest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Rust environment
+        uses: ./.github/actions/setup-rust
+        with:
+          components: llvm-tools-preview
+          workspaces: "cytoscnpy -> target"
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@nextest
+
+      - name: Install Python dependencies
+        run: |
+          uv sync --group dev
+          uv pip install --no-deps -e . --no-build-isolation
+
+      - name: Generate coverage
+        working-directory: cytoscnpy
+        run: |
+          cargo llvm-cov nextest --all-features --workspace --lcov --output-path ${{ github.workspace }}/lcov.info --fail-under-lines 83 --ignore-filename-regex "$IGNORE_FILES"
+          cargo llvm-cov report --summary-only --ignore-filename-regex "$IGNORE_FILES" | tee coverage-summary.txt
+        env:
+          PYO3_PYTHON: python3
+          CARGO_PROFILE_DEV_DEBUG: 0
+          RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
+
+      - name: Generate Python coverage (lcov)
+        run: |
+          uv run python -c "import cytoscnpy"
+          export PYTHONPATH=$PWD/python
+          uv run pytest python/tests -v --cov=python/cytoscnpy --cov-report=lcov:python-lcov.info
+          if [ ! -f python-lcov.info ]; then
+            echo "TN: pytest-cov did not collect any data; creating placeholder." > python-lcov.info
+          fi
+          cat python-lcov.info >> lcov.info
+
+      - name: Generate Python coverage summary
+        run: |
+          echo "## Python Coverage Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -f .coverage ]; then
+            set +e
+            uv run python -m coverage report >> $GITHUB_STEP_SUMMARY
+            status=$?
+            set -e
+            if [ $status -ne 0 ]; then
+              echo "WARNING: coverage report failed with exit code $status." >> $GITHUB_STEP_SUMMARY
+            fi
+          else
+            echo "WARNING: No .coverage data file present; skipping coverage report." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Verify Output Formats
+        run: |
+          BIN="uv run python -m cytoscnpy.cli"
+          SAMPLE=benchmark/examples/quality/basic_dead_code.py
+
+          echo "### CytoScnPy Analysis Report" >> $GITHUB_STEP_SUMMARY
+
+          $BIN $SAMPLE --format text > output.txt || true
+          # GitHub annotations (inline errors/warnings)
+          $BIN $SAMPLE --format github || true
+          $BIN $SAMPLE --format markdown > summary.md || true
+          cat summary.md >> $GITHUB_STEP_SUMMARY
+
+          $BIN $SAMPLE --format junit > junit.xml || true
+          $BIN $SAMPLE --format sarif > results.sarif
+          $BIN $SAMPLE --format gitlab > gitlab.json || true
+          $BIN $SAMPLE --format json > output.json || true
+
+      - name: Upload Analysis Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-reports
+          path: |
+            output.txt
+            summary.md
+            junit.xml
+            results.sarif
+            gitlab.json
+            output.json
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v4
+        if: success() || failure()
+        with:
+          sarif_file: results.sarif
+          category: cytoscnpy-analysis
+
+      - name: Generate workflow summary
+        run: |
+          echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          cat cytoscnpy/coverage-summary.txt >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload coverage to Codecov
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: codecov/codecov-action@v5
+        with:
+          files: lcov.info
+          fail_ci_if_error: false
+          verbose: true
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Upload coverage report as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            lcov.info
+            cytoscnpy/target/llvm-cov/html/
+          retention-days: 30

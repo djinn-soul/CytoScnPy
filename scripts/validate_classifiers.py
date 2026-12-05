@@ -1,11 +1,11 @@
 try:
-    import tomllib  # ty: ignore[unresolved-import]
+    import tomllib
 except ImportError:
-    import tomli as tomllib  # ty: ignore[unresolved-import]
+    import tomli as tomllib
 import sys
 from pathlib import Path
 
-from trove_classifiers import classifiers  # ty: ignore[unresolved-import]
+from trove_classifiers import classifiers
 
 
 def validate_classifiers():

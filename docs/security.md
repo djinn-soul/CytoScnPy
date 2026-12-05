@@ -96,23 +96,19 @@ For a complete list of all rules organized by category, see: **[Dangerous Code R
 
 ### Rule Categories
 
-- [Code Execution & Unsafe Calls](danger/code-execution.md) (CSP-D0xx)
-- [Injection & Logic Attacks](danger/injection.md) (CSP-D1xx)
-- [Deserialization](danger/deserialization.md) (CSP-D2xx)
-- [Cryptography & Randomness](danger/cryptography.md) (CSP-D3xx)
-- [Network & HTTP Security](danger/network.md) (CSP-D4xx)
-- [File Operations & Path Traversal](danger/filesystem.md) (CSP-D5xx)
-- [Type Safety](danger/type-safety.md) (CSP-D6xx)
-- [Best Practices](danger/best-practices.md) (CSP-D7xx)
-- [Open Redirect](danger/open-redirect.md) (CSP-D8xx)
-- [Privacy](danger/privacy.md) and [Modern Python & Frameworks](danger/modern-python.md) (CSP-D9xx)
+- [Code Execution & Unsafe Calls](dangerous-code.md#code-execution) (CSP-D0xx)
+- [Injection & Logic Attacks](dangerous-code.md#injection) (CSP-D1xx)
+- [Deserialization](dangerous-code.md#deserialization) (CSP-D2xx)
+- [Cryptography & Randomness](dangerous-code.md#cryptography) (CSP-D3xx)
+- [Network & HTTP Security](dangerous-code.md#network) (CSP-D4xx)
+- [File Operations & Path Traversal](dangerous-code.md#filesystem) (CSP-D5xx)
+- [Type Safety](dangerous-code.md#type-safety) (CSP-D6xx)
+- [Best Practices](dangerous-code.md#best-practices) (CSP-D7xx)
+- [Open Redirect](dangerous-code.md#open-redirect) (CSP-D8xx)
+- [Privacy & Frameworks](dangerous-code.md#privacy) (CSP-D9xx)
 
-## Rule Count
-
-The current security rule set includes:
-
-- 53 dangerous code rules (`CSP-D*`)
-- 24 secret rules (`CSP-S101`–`CSP-S122`, `CSP-S200`, `CSP-S300`), plus any custom patterns
+Secret rules are `CSP-S101`–`CSP-S122`, `CSP-S200` and `CSP-S300`, plus any
+custom patterns you configure.
 
 ### Danger + Taint Configuration
 

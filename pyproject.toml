@@ -219,17 +219,6 @@ quality = { sequence = [
     "test",
 ], help = "Run all quality checks" }
 
-[tool.ty.src]
-# Exclude test data directories that contain intentionally broken code
-exclude = [
-    "benchmark",
-    "scripts",
-    "cytoscnpy/tests/data",
-    "cytoscnpy/tests/python_files",
-    "cytoscnpy/tests/taint_corpus.py",
-    "cytoscnpy/tests/reproduce_type_error.py",
-]
-
 [dependency-groups]
 dev = [
     "basedpyright>=1.37.3",
@@ -246,7 +235,6 @@ dev = [
     "ruff",
     "tomli; python_version < '3.11'",
     "trove-classifiers",
-    "ty",
 ]
 docs = [
     "mkdocs>=1.6.1,<2.0.0",

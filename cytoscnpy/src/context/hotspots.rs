@@ -58,7 +58,8 @@ pub(crate) fn find_hotspots_with_sources<S: std::hash::BuildHasher>(
         let risk_score = commit_count * complexity;
         let risk_level = classify_hotspot_risk(commit_count, complexity);
 
-        let display_path = relativize_path(repo_path, file_path).display().to_string();
+        let display_path =
+            crate::utils::normalize_display_path(&relativize_path(repo_path, file_path));
 
         hotspots.push(HotspotFile {
             path: file_path.clone(),

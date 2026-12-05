@@ -23,7 +23,7 @@ pub fn collect_context_candidates(
             .unreferenced
             .items
             .iter()
-            .map(|f| f.file.to_string_lossy().into_owned())
+            .map(|f| crate::utils::normalize_display_path(&f.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)
@@ -51,7 +51,7 @@ pub fn collect_context_candidates(
         let mut dup_files = Vec::new();
         for cluster in &ctx.duplicates.clusters {
             for loc in &cluster.locations {
-                let s = loc.file.to_string_lossy().into_owned();
+                let s = crate::utils::normalize_display_path(&loc.file);
                 if !dup_files.contains(&s) {
                     dup_files.push(s);
                 }
@@ -127,7 +127,7 @@ pub fn collect_context_candidates(
 
         let worst_files: Vec<String> = complex_funcs
             .iter()
-            .map(|f| f.file.to_string_lossy().into_owned())
+            .map(|f| crate::utils::normalize_display_path(&f.file))
             .collect::<rustc_hash::FxHashSet<_>>()
             .into_iter()
             .take(5)

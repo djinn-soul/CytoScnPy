@@ -1,3 +1,6 @@
 node_modules/
 out/
 .vscode-test/
+
+# CLI binaries are built and copied in by CI
+bin/

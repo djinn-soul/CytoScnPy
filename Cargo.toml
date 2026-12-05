@@ -1,6 +1,5 @@
 [workspace]
 members = ["cytoscnpy", "cytoscnpy-cli", "cytoscnpy-mcp", "cytoscnpy-lsp"]
-exclude = ["editors/zed"]
 resolver = "2"
 
 [workspace.package]
